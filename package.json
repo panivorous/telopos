@@ -1,0 +1,8 @@
+{
+  "name": "telopos-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test web/js/*.test.mjs"
+  }
+}
