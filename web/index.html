@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telopos projector</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="projector">
+<div id="chart"></div>
+<div id="welcome" hidden>
+  <h1>Telopos</h1>
+  <p>Scan with your phone to open the controller</p>
+  <img id="qr" src="/qr.svg" alt="QR code for the controller">
+  <p id="url" class="url"></p>
+  <p id="status" class="status"></p>
+  <ul id="warnings" class="warnings"></ul>
+  <p class="small">Press Q on this PC to show this code again.</p>
+  <p class="small">Home project, not a medical device. It does not replace an examination by an optometrist or ophthalmologist.</p>
+</div>
+<div id="offline" hidden>Reconnecting to the Telopos server…</div>
+<script type="module" src="/js/projector.js"></script>
+</body>
+</html>

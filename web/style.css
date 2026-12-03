@@ -1,0 +1,225 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+/* Projector */
+body.projector { background: #fff; overflow: hidden; cursor: none; font-family: system-ui, sans-serif; }
+body.projector #chart { position: fixed; inset: 0; }
+body.projector #chart svg { display: block; }
+#welcome { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #111; cursor: default; }
+#welcome h1 { font-size: 4vh; margin: 0 0 1vh; letter-spacing: 0.05em; }
+#welcome p { font-size: 2.2vh; margin: 0.6vh 0; }
+#welcome img { width: 38vh; height: 38vh; image-rendering: pixelated; margin: 2vh 0; }
+#welcome .url { font-family: ui-monospace, monospace; font-size: 2.6vh; }
+#welcome .status { color: #555; }
+#welcome .warnings { color: #a40000; font-size: 2vh; list-style: none; padding: 0; }
+#welcome .small { font-size: 1.5vh; color: #777; max-width: 60vw; margin-top: 3vh; }
+#offline { position: fixed; left: 1vw; bottom: 1vh; font: 14px system-ui, sans-serif; color: #a40000; }
+
+/* Controller: Material Design 3 (Android) look, plain CSS. Colours are
+   the M3 baseline scheme, light or dark from the phone's setting. */
+body.controller {
+  --primary: #6750a4; --on-primary: #fff;
+  --secondary-container: #e8def8; --on-secondary-container: #1d192b;
+  --surface: #fef7ff; --on-surface: #1d1b20; --on-surface-variant: #49454f;
+  --surface-container: #f3edf7; --surface-container-high: #ece6f0; --surface-container-highest: #e6e0e9;
+  --outline: #79747e; --outline-variant: #cac4d0;
+  --error: #b3261e; --on-error: #fff; --error-container: #f9dedc; --on-error-container: #410e0b;
+  --ok: #2e7d32;
+  background: var(--surface); color: var(--on-surface);
+  font: 400 14px/20px Roboto, "Google Sans Text", system-ui, sans-serif; letter-spacing: 0.25px;
+  height: 100dvh; overflow: hidden; display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) 0 0;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+@media (prefers-color-scheme: dark) {
+  body.controller {
+    --primary: #d0bcff; --on-primary: #381e72;
+    --secondary-container: #4a4458; --on-secondary-container: #e8def8;
+    --surface: #141218; --on-surface: #e6e0e9; --on-surface-variant: #cac4d0;
+    --surface-container: #211f26; --surface-container-high: #2b2930; --surface-container-highest: #36343b;
+    --outline: #938f99; --outline-variant: #49454f;
+    --error: #f2b8b5; --on-error: #601410; --error-container: #8c1d18; --on-error-container: #f9dedc;
+    --ok: #81c995;
+  }
+}
+.controller svg { width: 24px; height: 24px; display: block; }
+.controller button {
+  font: 500 14px/20px inherit; font-family: inherit; letter-spacing: 0.1px;
+  color: var(--on-surface); background: transparent; border: 0; cursor: pointer;
+  touch-action: manipulation; position: relative; overflow: hidden;
+}
+.controller button::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity 0.15s; }
+.controller button:active::after { opacity: 0.12; }
+.controller button:disabled { opacity: 0.38; }
+.controller .muted { color: var(--on-surface-variant); font-size: 12px; line-height: 16px; margin: 0; letter-spacing: 0.4px; }
+
+/* Top app bar: title, status and the two worlds */
+.appbar { display: flex; align-items: center; gap: 4px; padding: 8px 4px 8px 16px; min-height: 64px; }
+.appbar .title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.appbar h1 { font: 400 22px/28px inherit; font-family: inherit; margin: 0; }
+/* The two worlds, Charts and Settings: a pair of icon buttons, the
+   current one filled */
+.worlds { display: flex; gap: 4px; padding: 4px; margin-right: 8px; border-radius: 28px; background: var(--surface-container-high); }
+.worlds .icon-btn { width: 44px; height: 40px; border-radius: 20px !important; }
+.worlds .icon-btn.on { background: var(--primary) !important; color: var(--on-primary) !important; }
+.appbar .status { display: flex; align-items: center; gap: 16px; color: var(--on-surface-variant); font-size: 12px; line-height: 16px; letter-spacing: 0.4px; }
+.dot { display: inline-flex; align-items: center; gap: 6px; }
+.dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--outline); flex: none; }
+.dot.ok::before { background: var(--ok); }
+.dot.bad::before { background: var(--error); }
+.icon-btn { width: 48px; height: 48px; border-radius: 50% !important; display: grid; place-items: center; color: var(--on-surface-variant) !important; flex: none; }
+.icon-btn.on { background: var(--secondary-container) !important; color: var(--on-secondary-container) !important; }
+.icon-btn.warn { background: var(--error) !important; color: var(--on-error) !important; width: 32px; height: 32px; font-weight: 700; margin-right: 8px; }
+
+/* Primary tabs of Settings */
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--outline-variant); margin-bottom: 8px; }
+.tabs button { height: 48px; color: var(--on-surface-variant); padding: 0; }
+.tabs button.on { color: var(--primary); }
+.tabs button.on::before { content: ""; position: absolute; left: 50%; bottom: 0; width: 56px; height: 3px; margin-left: -28px; border-radius: 3px 3px 0 0; background: var(--primary); }
+
+/* Navigation bar for the charts */
+.navbar { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface-container); padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); }
+.navbar button { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; line-height: 16px; letter-spacing: 0.5px; color: var(--on-surface-variant); padding: 0; }
+.navbar button::after { display: none; }
+.navbar .ind { width: 56px; height: 32px; border-radius: 16px; display: grid; place-items: center; transition: background 0.2s; }
+.navbar button:active .ind { background: color-mix(in srgb, var(--on-surface) 12%, transparent); }
+.navbar button.on { color: var(--on-surface); font-weight: 700; }
+.navbar button.on .ind { background: var(--secondary-container); color: var(--on-secondary-container); }
+
+main { flex: 1; min-height: 0; overflow: hidden; padding: 4px 16px 12px; }
+.panel { display: flex; flex-direction: column; gap: 12px; height: 100%; }
+
+/* Common buttons: filled tonal, text */
+.controller button.tonal {
+  background: var(--secondary-container); color: var(--on-secondary-container);
+  border-radius: 20px; min-height: 40px; padding: 10px 24px;
+}
+.controller button.text { color: var(--primary); border-radius: 20px; min-height: 40px; padding: 10px 12px; }
+
+/* Size controls: an M3 discrete slider over the showable grades, the
+   grade beside it, then the reset button. */
+.stepper { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.stepper .sl { position: relative; flex: 1; min-width: 0; --f: 0; }
+.stepper .sl input { display: block; touch-action: none; }
+.stepper .ticks { position: absolute; inset: 0; pointer-events: none; }
+.stepper .ticks i { position: absolute; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--on-secondary-container); opacity: 0.6; }
+.stepper .ticks i.on { background: var(--on-primary); opacity: 0.8; }
+.stepper .bubble {
+  position: absolute; bottom: calc(100% + 6px); left: clamp(24px, calc(2px + (100% - 4px) * var(--f)), calc(100% - 24px)); transform: translateX(-50%);
+  padding: 6px 14px; border-radius: 18px; background: var(--on-surface); color: var(--surface);
+  font-size: 14px; line-height: 20px; font-weight: 500; pointer-events: none; visibility: hidden;
+}
+.stepper .sl.dragging .bubble { visibility: visible; }
+.stepper output { flex: none; min-width: 3.4em; text-align: center; font-size: 20px; line-height: 28px; }
+.stepper output small { display: block; font-size: 11px; line-height: 14px; color: var(--on-surface-variant); }
+.pair { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pair .slabel { margin-bottom: 6px; }
+
+/* Selectable cards: a chart's modes, stacked. Unselected cards are
+   outlined and collapsed; the selected one is filled, outlined in primary,
+   and opens to show that mode's own options. */
+.mcards { display: flex; flex-direction: column; gap: 8px; }
+.mcard { border: 1px solid var(--outline-variant); border-radius: 12px; background: var(--surface); transition: background 0.15s; }
+.mcard.on { background: var(--surface-container); border-color: transparent; outline: 2px solid var(--primary); outline-offset: -1px; }
+.controller .mcard .mhead { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 0 16px; border-radius: 12px; font: 500 16px/24px inherit; font-family: inherit; text-align: left; color: var(--on-surface); }
+.mcard .mbody { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.15s ease; }
+.mcard.on .mbody { grid-template-rows: 1fr; }
+.mcard .mbody > div { overflow: hidden; min-height: 0; }
+.mcard .opts { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 12px; }
+.opts > button { width: 100%; }
+.controller button.icon-label { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding-left: 16px; }
+.controller button.icon-label svg { width: 18px; height: 18px; flex: none; }
+.nav2 { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 8px; align-items: center; }
+.controller .big { font-size: 22px; min-height: 56px !important; border-radius: 16px !important; }
+.pos { text-align: center; font: 400 24px/32px inherit; font-family: inherit; margin: 0; }
+.pos small { display: block; font-size: 12px; line-height: 16px; color: var(--on-surface-variant); }
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; }
+.slabel { font-size: 12px; line-height: 16px; color: var(--on-surface-variant); letter-spacing: 0.4px; margin-bottom: -6px; position: relative; }
+
+/* Reset: an M3 filled tonal icon button (a round arrow), 48 px, at the end
+   of a slider or field row; M3 disabled colours at the default. */
+.controller button.reset, .controller button.nudge-btn {
+  flex: none; width: 48px; height: 48px; padding: 0 !important; min-height: 48px !important;
+  border-radius: 50% !important; display: grid; place-items: center;
+}
+.controller button.reset svg, .controller button.nudge-btn svg { width: 24px; height: 24px; }
+.controller button.reset:disabled {
+  opacity: 1; background: color-mix(in srgb, var(--on-surface) 12%, transparent);
+  color: color-mix(in srgb, var(--on-surface) 38%, transparent);
+}
+/* Calibration rectangle slider between one-pixel minus and plus buttons */
+.nudge { display: flex; align-items: center; gap: 12px; }
+.nudge > input { flex: 1; min-width: 0; }
+.with-reset { display: flex; align-items: center; gap: 12px; }
+.with-reset > input { flex: 1; min-width: 0; }
+.slabel b { color: var(--on-surface); font-size: 14px; font-weight: 500; margin-left: 4px; }
+
+
+/* Switch */
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; min-height: 40px; }
+.switch input { appearance: none; -webkit-appearance: none; width: 52px; height: 32px; border-radius: 16px; margin: 0; flex: none;
+  background: var(--surface-container-highest); border: 2px solid var(--outline); position: relative; cursor: pointer; transition: background 0.2s; }
+.switch input::before { content: ""; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: var(--outline); top: 6px; left: 6px; transition: all 0.2s; }
+.switch input:checked { background: var(--primary); border-color: var(--primary); }
+.switch input:checked::before { width: 24px; height: 24px; top: 2px; left: 22px; background: var(--on-primary); }
+
+/* Text fields (outlined) */
+input[type=number], input[type=text] {
+  font: inherit; font-size: 16px; color: var(--on-surface); background: transparent;
+  border: 1px solid var(--outline); border-radius: 4px; padding: 0 16px; height: 48px; width: 100%; user-select: text;
+}
+input[type=number]:focus, input[type=text]:focus { outline: none; border: 2px solid var(--primary); padding: 0 15px; }
+
+/* Sliders: the active track runs from the rounded left end to the handle
+   (--f is the value as a fraction), the inactive track from the handle to
+   the rounded right end; the handle meets both with no gap. */
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; margin: 0; background: transparent; touch-action: pan-y; --f: 0.5; }
+input[type=range]::-webkit-slider-runnable-track { height: 16px; border-radius: 8px;
+  background: linear-gradient(to right, var(--primary) calc((100% - 4px) * var(--f) + 2px), var(--secondary-container) 0); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 4px; height: 44px; margin-top: -14px; border-radius: 2px; background: var(--primary); }
+input[type=range]::-moz-range-track { height: 16px; border-radius: 8px; background: var(--secondary-container); }
+input[type=range]::-moz-range-progress { height: 16px; border-radius: 8px 0 0 8px; background: var(--primary); }
+input[type=range]::-moz-range-thumb { width: 4px; height: 44px; border: 0; border-radius: 2px; background: var(--primary); }
+input[type=range]:disabled { opacity: 0.38; }
+.slider-row { align-items: center; }
+.slider-row input[type=range] { flex: 1; }
+.slider-row button { flex: 0 0 auto; }
+
+/* Info */
+.hint { background: var(--error-container); color: var(--on-error-container); border-radius: 12px; padding: 4px 12px; font-size: 12px; line-height: 16px; }
+.hint p { margin: 6px 0; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: 12px; line-height: 16px; }
+.facts dt { color: var(--on-surface-variant); }
+.facts dd { margin: 0; }
+.grades { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 16px; background: var(--surface-container); border-radius: 12px; overflow: hidden; }
+.grades th { text-align: left; color: var(--on-surface-variant); font-weight: 500; padding: 4px 8px 2px; }
+.grades td { padding: 1px 8px; border-top: 1px solid var(--outline-variant); }
+.grades tr.off td { color: var(--outline); }
+.grades td, .grades th { white-space: nowrap; }
+.grades td:last-child { font-size: 11px; white-space: normal; line-height: 13px; }
+#p-info { gap: 8px; overflow-y: auto; } /* scrolls only on screens smaller than 412 x 760 */
+.disp { background: var(--surface-container); border-radius: 12px; padding: 8px 12px; font-size: 12px; line-height: 16px; }
+.disp p { margin: 4px 0 0; color: var(--on-surface-variant); }
+.disp summary { cursor: pointer; }
+#i-displays { display: flex; flex-direction: column; gap: 8px; }
+#i-displays > button { align-self: flex-start; background: var(--secondary-container); color: var(--on-secondary-container); border-radius: 16px; min-height: 32px; padding: 6px 16px; font-size: 12px; }
+
+/* The list of charts (Charts with no chart shown) */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.list button { width: 100%; display: flex; align-items: center; gap: 16px; text-align: left; padding: 12px 16px; min-height: 72px;
+  border-radius: 16px; background: var(--surface-container); }
+.list .lead { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; background: var(--secondary-container); color: var(--on-secondary-container); flex: none; }
+.list .txt { display: flex; flex-direction: column; }
+.list b { font-size: 16px; line-height: 24px; font-weight: 400; letter-spacing: 0.5px; }
+.list small { font-size: 14px; line-height: 20px; color: var(--on-surface-variant); }
+
+/* Another phone took over: this page waits until asked to take control. */
+.taken {
+  position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 24px; padding: 16px;
+  background: var(--surface); color: var(--on-surface); font-size: 18px; text-align: center;
+}
+.taken[hidden] { display: none; }
+.taken button { min-width: 200px; }
