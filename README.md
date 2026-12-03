@@ -7,6 +7,8 @@ PC's screen shows the charts, and the phone's browser is the remote. Every
 target is drawn in minutes of arc and converted to pixels from a one-off
 calibration, so it is correct at any test distance.
 
+![The projector and the phone controller: scanning the QR code, matching the card, then the Landolt C, duochrome, dots and clock dial](docs/walkthrough.webp)
+
 A home project, not a medical device.
 
 ## You'll need
@@ -133,6 +135,7 @@ with no build step.
 go test ./...                   # server, state, calibration file, EDID colour
 node --test web/js/*.test.mjs   # geometry and chart drawing
 node e2e/reset.mjs [dark]       # Chrome: every reset button and value label
+node docs/walkthrough.mjs       # Chrome and ffmpeg: re-record docs/walkthrough.webp
 ```
 
 | Path | Contents |
