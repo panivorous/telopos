@@ -1,0 +1,124 @@
+<!doctype html>
+<!--
+  Phone controller. It reads and changes the session; the projector only
+  renders it. Rules for every view:
+  - Every view fits on one phone screen, without scrolling.
+  - A chart's modes are selectable cards; the selected card holds the
+    options of that mode only, and settings for every mode come first.
+  - Sizes are discrete sliders whose stops are the grades this projector
+    can show. Each has a reset button, which is disabled at the default.
+  - Every tap is acknowledged by the server within 1.5 s; otherwise the
+    page reconnects and sends it again.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fef7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141218" media="(prefers-color-scheme: dark)">
+<title>Telopos controller</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="controller">
+<header class="appbar">
+  <div class="title">
+    <h1>Telopos</h1>
+    <div class="status"><span id="conn" class="dot">Connecting</span><span id="proj" class="dot"></span><span id="distinfo" class="dist"></span></div>
+  </div>
+  <button id="warn" class="icon-btn warn" hidden aria-label="Something needs attention: see Info">!</button>
+  <div class="worlds" role="group" aria-label="Charts or settings">
+    <button class="icon-btn" id="w-charts" aria-label="Charts"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></button>
+    <button class="icon-btn" id="w-settings" aria-label="Set up projector"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17v2h6v-2zm0-12v2h10V5zm10 16v-2h8v-2h-8v-2h-2v6zM7 9v2H3v2h4v2h2V9zm14 4v-2H11v2zm-6-4h2V7h4V5h-4V3h-2z"/></svg></button>
+  </div>
+</header>
+<nav class="tabs" id="setup-tabs" hidden>
+  <button class="tab" data-tab="calibrate">Calibrate</button>
+  <button class="tab" data-tab="colour">Colour</button>
+  <button class="tab" data-tab="info">Info</button>
+</nav>
+
+<div id="taken" class="taken" hidden>
+  <p>Controlled from another device</p>
+  <button id="take" class="tonal big">Take control</button>
+</div>
+
+<main>
+<section id="p-acuity" class="panel">
+  <div class="preview" aria-live="polite">
+    <div id="a-pos" class="pos"></div>
+    <svg id="a-rings" aria-hidden="true"></svg>
+  </div>
+  <div class="nav3">
+    <button id="a-prev" class="big tonal" aria-label="Larger">◀</button>
+    <button id="a-shuffle" class="big tonal" aria-label="New orientations"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04z"/></svg></button>
+    <button id="a-next" class="big tonal" aria-label="Smaller">▶</button>
+  </div>
+</section>
+
+<section id="p-duochrome" class="panel">
+  <div class="slabel">Size <span class="muted">(stroke and gap of a ring of this acuity)</span><button class="reset" data-reset="duochrome.grade">Reset</button></div>
+  <div class="stepper" id="d-size"></div>
+  <button id="d-swap" class="tonal">Swap red and green</button>
+</section>
+
+<section id="p-dial" class="panel">
+  <div class="slabel">Size <span class="muted">(stroke of a ring of this acuity)</span><button class="reset" data-reset="dial.strokeDecimal">Reset</button></div>
+  <div class="stepper" id="g-size"></div>
+</section>
+
+<section id="p-jcc" class="panel">
+  <div class="slabel">Dot size <span class="muted">(stroke of a ring of this acuity)</span><button class="reset" data-reset="jcc.grade">Reset</button></div>
+  <div class="stepper" id="j-size"></div>
+  <button id="j-invert" class="tonal">Invert colours</button>
+  <div class="mcards" data-chart="jcc">
+    <div class="opts" data-for="random"><button id="j-shuffle" class="tonal icon-label"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04z"/></svg>New cluster</button></div>
+  </div>
+</section>
+
+<section id="p-home" class="panel">
+  <p class="muted">The projector shows plain white. Pick a chart to show it.</p>
+  <ul class="list" id="chart-list"></ul>
+</section>
+
+<section id="p-colour" class="panel">
+  <p class="muted">The projector shows the duochrome. Set the green so both halves look equally bright.</p>
+  <div class="slabel">Green level <b id="d-green-val"></b><button class="reset" data-reset="setup.green">Reset</button></div>
+  <input type="range" id="d-green" min="0" max="255" step="1">
+  <p class="muted" id="d-green-hint"></p>
+  <div id="i-displays"></div>
+</section>
+
+<section id="p-calibrate" class="panel">
+  <p class="muted">Hold an ID-1 card (a payment card or driving licence) in the rectangle's top-left corner and match the right and bottom edges.</p>
+  <div class="slabel">Rectangle <b id="c-width-val"></b></div>
+  <div class="nudge">
+    <button class="nudge-btn tonal" data-nudge="-1" aria-label="One pixel narrower"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 11h14v2H5z"/></svg></button>
+    <input type="range" id="c-width" min="50" max="4000" step="1">
+    <button class="nudge-btn tonal" data-nudge="1" aria-label="One pixel wider"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button>
+  </div>
+  <div class="slabel">Eye to screen (m)<button class="reset" data-reset="setup.distanceMm">Reset</button></div>
+  <input type="number" id="c-dist" inputmode="decimal" step="0.01" min="0.3" max="20" enterkeyhint="done">
+  <p class="muted">Check the line on the screen with a ruler.</p>
+  <input type="text" id="c-note" maxlength="200" placeholder="Display brightness setting (for your records)" enterkeyhint="done">
+</section>
+
+<section id="p-info" class="panel">
+  <div id="i-warn" class="hint" hidden></div>
+  <dl id="i-facts" class="facts"></dl>
+  <table class="grades">
+    <thead><tr><th>Line</th><th>Gap</th><th>Error</th><th>Seen as</th><th></th></tr></thead>
+    <tbody id="i-grades"></tbody>
+  </table>
+  <dl id="i-limits" class="facts"></dl>
+</section>
+</main>
+
+<nav class="navbar">
+  <button class="dest" data-view="acuity"><span class="ind"><svg viewBox="0 0 24 24" id="icon-landolt"><path fill="currentColor" d="M20.818 10.2A9 9 0 1 0 20.818 13.8L17.091 13.8A5.4 5.4 0 1 1 17.091 10.2Z"/></svg></span>Landolt C</button>
+  <button class="dest" data-view="duochrome"><span class="ind"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>Duochrome</button>
+  <button class="dest" data-view="jcc"><span class="ind"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="2"/><circle cx="12" cy="5.5" r="2"/><circle cx="12" cy="18.5" r="2"/><circle cx="6.4" cy="8.8" r="2"/><circle cx="17.6" cy="8.8" r="2"/><circle cx="6.4" cy="15.2" r="2"/><circle cx="17.6" cy="15.2" r="2"/></svg></span>Dots</button>
+  <button class="dest" data-view="dial"><span class="ind"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M4.9 4.9l4.2 4.2M14.9 14.9l4.2 4.2M4.9 19.1l4.2-4.2M14.9 9.1l4.2-4.2"/></svg></span>Dial</button>
+</nav>
+<script type="module" src="/js/controller.js"></script>
+</body>
+</html>
